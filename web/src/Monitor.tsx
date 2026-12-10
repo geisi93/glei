@@ -80,14 +80,6 @@ export function Monitor({ stopId, name, keys, top }: Props) {
 
   return (
     <main class={top ? 'monitor-page top' : 'monitor-page'}>
-      <nav class="monitor-tools">
-        <a href="#/" title="Startseite">←</a>
-        <a href={href('stop', stopId, name, keys)} title="Linien wählen">✎</a>
-        <button onClick={fullscreen} title="Vollbild">⛶</button>
-        <a href={href('monitor', stopId, name, keys, !top)} onClick={replaceRoute}
-          title={top ? 'Monitor mittig anzeigen' : 'Monitor oben anzeigen'}>{top ? '↧' : '⤒'}</a>
-      </nav>
-
       <div class={`post ${carousel.enterClass}`} {...carousel.handlers}
         style={carousel.dx ? { transform: `translateX(${carousel.dx}px)`, transition: 'none' } : undefined}>
         <div class="frame">
@@ -120,6 +112,14 @@ export function Monitor({ stopId, name, keys, top }: Props) {
           ))}
         </div>
       )}
+
+      <nav class="monitor-tools" aria-label="Werkzeuge">
+        <a href="#/" title="Startseite">←</a>
+        <a href={href('stop', stopId, name, keys)} title="Linien wählen">✎</a>
+        <button onClick={fullscreen} title="Vollbild">⛶</button>
+        <a href={href('monitor', stopId, name, keys, !top)} onClick={replaceRoute}
+          title={top ? 'Monitor mittig anzeigen' : 'Monitor oben anzeigen'}>{top ? '↧' : '⤒'}</a>
+      </nav>
 
       <p class="monitor-foot">
         {stale ? `offline · Stand ${clock(updated!)}` : updated ? `Stand ${clock(updated)} · aktualisiert alle 30 s` : ''}

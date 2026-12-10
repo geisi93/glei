@@ -126,16 +126,11 @@ button { font: inherit; cursor: pointer; }
 .monitor-page {
   min-height: 100vh; background: #2b2f2c radial-gradient(ellipse at top, #3a403c, #1a1d1b 70%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 56px 16px 24px; color: #cfd6d1;
+  padding: 24px 16px; color: #cfd6d1;
 }
-/* Tools stay hidden until the pointer is in the top-left corner (the padding enlarges the hover area). */
-.monitor-tools {
-  position: fixed; top: 0; left: 0; padding: 10px 24px 24px 10px; display: flex; gap: 6px;
-  opacity: 0; transition: opacity .2s; z-index: 1;
-}
+/* Tools sit in a row below the display, so they never cover it. */
+.monitor-tools { display: flex; gap: 6px; justify-content: center; margin-top: 14px; opacity: .6; transition: opacity .2s; }
 .monitor-tools:hover, .monitor-tools:focus-within { opacity: 1; }
-/* Touch screens have no hover: keep them faintly visible so they can be found. */
-@media (hover: none) { .monitor-tools { opacity: .4; } }
 .monitor-page.top { justify-content: flex-start; padding-top: 0; }
 .monitor-page.top .frame { border-top-left-radius: 0; border-top-right-radius: 0; }
 .monitor-tools a, .monitor-tools button {
