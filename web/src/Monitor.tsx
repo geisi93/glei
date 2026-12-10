@@ -4,7 +4,7 @@ import { clock, effectiveTime, groupKey, minutesUntil, upcoming } from './board'
 import { href, shortName } from './route';
 import { loadMonitors, monitorId, type SavedMonitor } from './storage';
 
-interface Props { stopId: string; name: string; keys: string[] }
+interface Props { stopId: string; name: string; keys: string[]; top: boolean }
 
 const REFRESH_MS = 30_000;
 const ROWS = 8;
@@ -14,8 +14,14 @@ const SWIPE_PX = 60;
 /** Which side the next monitor slides in from; set right before navigating. */
 let enterFrom: 'left' | 'right' | null = null;
 
+/** Follow a link without adding a history entry, so Back still leads home. */
+function replaceRoute(e: MouseEvent) {
+  e.preventDefault();
+  location.replace((e.currentTarget as HTMLAnchorElement).href);
+}
+
 /** The display itself, styled after the dot-matrix monitors at Graz stops. */
-export function Monitor({ stopId, name, keys }: Props) {
+export function Monitor({ stopId, name, keys, top }: Props) {
   const [deps, setDeps] = useState<Departure[] | null>(null);
   const [updated, setUpdated] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +66,7 @@ export function Monitor({ stopId, name, keys }: Props) {
     return () => { lock?.release(); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
-  const carousel = useCarousel(stopId, keys);
+  const carousel = useCarousel(stopId, keys, top);
 
   const rows = deps
     ? upcoming(deps, now).filter(d => keys.length === 0 || keys.includes(groupKey(d))).slice(0, ROWS)
@@ -73,11 +79,13 @@ export function Monitor({ stopId, name, keys }: Props) {
   };
 
   return (
-    <main class="monitor-page">
+    <main class={top ? 'monitor-page top' : 'monitor-page'}>
       <nav class="monitor-tools">
         <a href="#/" title="Startseite">←</a>
         <a href={href('stop', stopId, name, keys)} title="Linien wählen">✎</a>
         <button onClick={fullscreen} title="Vollbild">⛶</button>
+        <a href={href('monitor', stopId, name, keys, !top)} onClick={replaceRoute}
+          title={top ? 'Monitor mittig anzeigen' : 'Monitor oben anzeigen'}>{top ? '↧' : '⤒'}</a>
       </nav>
 
       <div class={`post ${carousel.enterClass}`} {...carousel.handlers}
@@ -126,7 +134,7 @@ export function Monitor({ stopId, name, keys }: Props) {
  * Swipe (or ←/→ keys, or the dots) between the saved monitors, wrapping around.
  * Only active when the current monitor is one of the saved ones.
  */
-function useCarousel(stopId: string, keys: string[]) {
+function useCarousel(stopId: string, keys: string[], top: boolean) {
   const [list] = useState(loadMonitors);
   const index = list.findIndex(m => monitorId(m) === monitorId({ stopId, keys }));
   const enabled = index >= 0 && list.length > 1;
@@ -141,7 +149,7 @@ function useCarousel(stopId: string, keys: string[]) {
   const show = (m: SavedMonitor, from: 'left' | 'right') => {
     enterFrom = from;
     // replace: the back button leads home, not through every swiped monitor
-    location.replace(href('monitor', m.stopId, m.stopName, m.keys));
+    location.replace(href('monitor', m.stopId, m.stopName, m.keys, top));
   };
   const step = (delta: 1 | -1) => {
     if (!enabled) return;

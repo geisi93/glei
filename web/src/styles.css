@@ -128,14 +128,20 @@ button { font: inherit; cursor: pointer; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 56px 16px 24px; color: #cfd6d1;
 }
-.monitor-tools { position: fixed; top: 10px; left: 10px; display: flex; gap: 6px; opacity: .55; transition: opacity .2s; z-index: 1; }
+/* Tools stay hidden until the pointer is in the top-left corner (the padding enlarges the hover area). */
+.monitor-tools {
+  position: fixed; top: 0; left: 0; padding: 10px 24px 24px 10px; display: flex; gap: 6px;
+  opacity: 0; transition: opacity .2s; z-index: 1;
+}
 .monitor-tools:hover, .monitor-tools:focus-within { opacity: 1; }
+/* Touch screens have no hover: keep them faintly visible so they can be found. */
+@media (hover: none) { .monitor-tools { opacity: .4; } }
+.monitor-page.top { justify-content: flex-start; padding-top: 0; }
+.monitor-page.top .frame { border-top-left-radius: 0; border-top-right-radius: 0; }
 .monitor-tools a, .monitor-tools button {
   width: 38px; height: 38px; display: grid; place-items: center; border-radius: 8px;
   background: rgba(0, 0, 0, .45); color: #fff; border: 0; text-decoration: none; font-size: 18px;
 }
-:fullscreen .monitor-tools { opacity: 0; }
-:fullscreen .monitor-tools:hover { opacity: 1; }
 
 .post { width: min(100%, 1100px); display: flex; flex-direction: column; gap: 14px; }
 .frame {
