@@ -120,6 +120,10 @@ public sealed class TriasHttpClient : ITriasClient
             Content = content
         };
 
+        // TRIAS drops idle connections after about 3 s. Reusing one at that moment fails with
+        // "response ended prematurely", so every request gets its own connection.
+        request.Headers.ConnectionClose = true;
+
         _logger.LogInformation("→ POST {Url}", _options.BaseUrl);
         var sw = Stopwatch.StartNew();
 
